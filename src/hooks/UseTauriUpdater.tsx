@@ -23,7 +23,7 @@ SOFTWARE.
 */
 
 import { relaunch } from "@tauri-apps/plugin-process";
-import { type DownloadEvent, type Update, check } from "@tauri-apps/plugin-updater";
+import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import * as React from "react";
 import { useTranslate } from "../localization/Localization";
 
@@ -144,6 +144,5 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
     return [shouldUpdate, manifest, checkUpdateExternal, updateCallback, checkError, errorMessage];
 };
 
-export { useTauriUpdater };
-
 export type { TauriUpdaterResult };
+export { useTauriUpdater };

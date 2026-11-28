@@ -8,16 +8,16 @@ import { useState } from "react";
 import { styled } from "styled-components";
 import reactLogo from "./assets/react.svg";
 import "./App.css";
-import type { CommonProps } from "./components/Types";
 import { StyledTitle } from "./components/app/WindowTitle";
 import { AboutPopup } from "./components/popups/AboutPopup";
 import { PreferencesPopup } from "./components/popups/PreferencesPopup";
+import type { CommonProps } from "./components/Types";
 import { useAntdTheme, useAntdToken } from "./context/AntdThemeContext";
 import { useWindowStateSaver } from "./hooks/UseWindowStateListener";
 import { useTranslate } from "./localization/Localization";
 import { AppMenu } from "./menu/AppMenu";
 import { AppMenuToolbar } from "./menu/AppMenuToolbar";
-import { type MenuKeys, appMenuItems } from "./menu/MenuItems";
+import { appMenuItems, type MenuKeys } from "./menu/MenuItems";
 import { useSettings } from "./utilities/app/Settings";
 
 type AppProps = CommonProps;
