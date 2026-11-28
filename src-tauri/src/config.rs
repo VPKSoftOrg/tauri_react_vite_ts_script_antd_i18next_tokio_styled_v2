@@ -41,7 +41,7 @@ impl AppConfig {
     ///
     /// # Returns
     /// An AppConfig value
-    pub fn error(emsg: &String, cfg_path: &str) -> Self {
+    pub fn error(emsg: &str, cfg_path: &str) -> Self {
         Self {
             error_message: format!("{}: '{}'", emsg, cfg_path),
             error: true,
@@ -62,32 +62,21 @@ pub async fn get_app_config(cfg_path: &str) -> AppConfig {
     if !PathBuf::from(cfg_path).exists() {
         let success = set_app_config(cfg_path, AppConfig::default()).await;
         if !success {
-            return AppConfig::error(&String::from("Failed to save default config"), cfg_path);
+            return AppConfig::error("Failed to save default config", cfg_path);
         }
     }
 
-    let result = match fs::read(cfg_path).await {
-        Ok(v) => {
-            // The vector to string
-            let result = match String::from_utf8(v) {
-                Ok(v) => {
-                    let config: AppConfig = match serde_json::from_str(v.as_str()) {
-                        Ok(v) => v,
-                        Err(e) => AppConfig::error(&e.to_string(), cfg_path),
-                    };
-                    config
-                }
+    match fs::read(cfg_path).await {
+        // The vector to string
+        Ok(v) => match String::from_utf8(v) {
+            Ok(v) => match serde_json::from_str(v.as_str()) {
+                Ok(config) => config,
                 Err(e) => AppConfig::error(&e.to_string(), cfg_path),
-            };
-            result
-        }
-        Err(e) => {
-            let result = AppConfig::error(&e.to_string(), cfg_path);
-            result
-        }
-    };
-
-    result
+            },
+            Err(e) => AppConfig::error(&e.to_string(), cfg_path),
+        },
+        Err(e) => AppConfig::error(&e.to_string(), cfg_path),
+    }
 }
 
 /// Saves the application config to a settings file using confy. The file format is TOML.
@@ -99,17 +88,10 @@ pub async fn get_app_config(cfg_path: &str) -> AppConfig {
 /// # Returns
 /// `true` if the config was successfully saved; `false` otherwise.
 pub async fn set_app_config(cfg_path: &str, config: AppConfig) -> bool {
-    let result = match serde_json::to_string(&config) {
-        Ok(v) => {
-            let result = match fs::write(cfg_path, v).await {
-                Ok(_) => true,
-                Err(_) => false,
-            };
-            result
-        }
+    match serde_json::to_string(&config) {
+        Ok(v) => fs::write(cfg_path, v).await.is_ok(),
         Err(_) => false,
-    };
-    result
+    }
 }
 
 /// Gets the application config path.
@@ -124,10 +106,8 @@ pub async fn get_config_path(app_handle: &tauri::AppHandle) -> String {
     let binding = match app_handle.path().app_config_dir() {
         Ok(mut v) => {
             if !v.exists() {
-                match fs::create_dir_all(&v).await {
-                    Ok(_) => {}
-                    Err(_) => {}
-                }
+                // A failure surfaces later when the config file is read or written.
+                let _ = fs::create_dir_all(&v).await;
             }
             v.push("config.json");
             v
