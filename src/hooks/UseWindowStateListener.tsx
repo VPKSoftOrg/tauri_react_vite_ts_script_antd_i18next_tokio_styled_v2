@@ -25,7 +25,7 @@ SOFTWARE.
 import { type EventCallback, TauriEvent } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { type } from "@tauri-apps/plugin-os";
-import { StateFlags, restoreStateCurrent, saveWindowState } from "@tauri-apps/plugin-window-state";
+import { restoreStateCurrent, StateFlags, saveWindowState } from "@tauri-apps/plugin-window-state";
 import * as React from "react";
 
 const osType = type();
@@ -121,7 +121,7 @@ const useWindowStateSaverImplemented = (intervalMs: number) => {
 const useWindowStateSaverEmpty = (_intervalMs: number) => {
     const [stateSaverEnabled, setStateSaverEnabled] = React.useState(false);
 
-    // biome-ignore lint/suspicious/noEmptyBlockStatements: <explanation>
+    // biome-ignore lint/suspicious/noEmptyBlockStatements: intentional no-op placeholder
     const restoreState = React.useCallback(() => {}, []);
 
     return { stateSaverEnabled, setStateSaverEnabled, restoreState };

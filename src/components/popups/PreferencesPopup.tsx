@@ -27,7 +27,7 @@ import type { CheckboxChangeEvent } from "antd/es/checkbox";
 import classNames from "classnames";
 import * as React from "react";
 import { styled } from "styled-components";
-import { type Locales, type LocalizeFunction, currentLocales } from "../../localization/Localization";
+import { currentLocales, type Locales, type LocalizeFunction } from "../../localization/Localization";
 import type { Settings } from "../../utilities/app/Settings";
 import type { CommonProps } from "../Types";
 

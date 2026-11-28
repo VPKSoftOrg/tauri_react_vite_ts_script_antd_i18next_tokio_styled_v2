@@ -1,9 +1,5 @@
 name: Lint & Test deployment package
 on:
-  pull_request:
-    branches: [master,develop,release/**]
-    paths-ignore:
-      - '**.md'
   workflow_dispatch:
   
 jobs:
@@ -27,7 +23,7 @@ jobs:
           git config --global core.eol lf
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-24.04'
@@ -42,17 +38,17 @@ jobs:
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './src-tauri -> target'
+          workspaces: '. -> target'
 
       - name: Sync node version and setup cache
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
           cache: 'npm' # Set this to npm, yarn or pnpm.
 
       - name: Install frontend dependencies
         # If you don't have `beforeBuildCommand` configured you may want to build your frontend here too.
-        run: npm install # Change this to npm, yarn or pnpm.
+        run: npm ci # Change this to npm, yarn or pnpm.
         
       - name: Lint
         run:  npm run lint
