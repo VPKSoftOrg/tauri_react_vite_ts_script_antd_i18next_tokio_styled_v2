@@ -75,9 +75,9 @@ const useWindowStateSaverImplemented = (intervalMs: number) => {
         intervalPassed.current = false;
     }, []);
 
+    // NOTE: Do not listen to TauriEvent.WINDOW_CLOSE_REQUESTED here. A JavaScript listener for that event makes
+    // Tauri prevent the native close (Alt+F4, taskbar, etc.). The window-state plugin saves the state on close/exit.
     useWindowEventListener(TauriEvent.WINDOW_RESIZED, windowEventCallback);
-    useWindowEventListener(TauriEvent.WINDOW_CLOSE_REQUESTED, windowEventCallback);
-    useWindowEventListener(TauriEvent.WINDOW_DESTROYED, windowEventCallback);
     useWindowEventListener(TauriEvent.WINDOW_MOVED, windowEventCallback);
 
     React.useEffect(() => {

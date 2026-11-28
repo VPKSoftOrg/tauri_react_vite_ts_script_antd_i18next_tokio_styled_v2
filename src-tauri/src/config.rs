@@ -5,7 +5,11 @@ use tauri::Manager;
 use tokio::fs;
 
 /// The software settings.
+///
+/// Missing fields are filled from [`AppConfig::default`], so config files written by an
+/// older version (before a field was added) still load instead of failing.
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppConfig {
     /// The current application locale used by the i18next library
     locale: String,
@@ -87,7 +91,11 @@ pub async fn get_app_config(cfg_path: &str) -> AppConfig {
 ///
 /// # Returns
 /// `true` if the config was successfully saved; `false` otherwise.
-pub async fn set_app_config(cfg_path: &str, config: AppConfig) -> bool {
+pub async fn set_app_config(cfg_path: &str, mut config: AppConfig) -> bool {
+    // The error fields describe a load result; never persist them.
+    config.error = false;
+    config.error_message = String::new();
+
     match serde_json::to_string(&config) {
         Ok(v) => fs::write(cfg_path, v).await.is_ok(),
         Err(_) => false,

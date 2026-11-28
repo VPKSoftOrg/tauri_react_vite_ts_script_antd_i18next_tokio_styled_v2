@@ -18,6 +18,7 @@ import { useTranslate } from "./localization/Localization";
 import { AppMenu } from "./menu/AppMenu";
 import { AppMenuToolbar } from "./menu/AppMenuToolbar";
 import { appMenuItems, type MenuKeys } from "./menu/MenuItems";
+import { useNotify } from "./utilities/app/Notify";
 import { useSettings } from "./utilities/app/Settings";
 
 type AppProps = CommonProps;
@@ -34,17 +35,36 @@ const App = ({ className }: AppProps) => {
     const [name, setName] = useState("");
     const [aboutPopupVisible, setAboutPopupVisible] = React.useState(false);
     const [preferencesVisible, setPreferencesVisible] = React.useState(false);
-    const [settings, settingsLoaded, updateSettings, reloadSettings] = useSettings();
+    const [notificationContext, notification] = useNotify();
+
+    // Report settings load/save failures to the user.
+    const onSettingsError = React.useCallback(
+        (error: Error | string | unknown) => {
+            notification("error", error instanceof Error ? error : String(error), 10);
+        },
+        [notification]
+    );
+
+    const [settings, settingsLoaded, updateSettings, reloadSettings] = useSettings(undefined, onSettingsError);
     const [drawerVisible, setDrawerVisible] = React.useState(false);
     const { token } = useAntdToken();
     const { setStateSaverEnabled, restoreState } = useWindowStateSaver(10_000);
     const { setTheme, updateBackround } = useAntdTheme();
     const [previewDarkMode, setPreviewDarkMode] = React.useState<boolean | null>(null);
 
+    const windowStateRestored = React.useRef(false);
+
     React.useEffect(() => {
         if (settingsLoaded && settings !== null) {
             setStateSaverEnabled(settings.save_window_state);
-            void restoreState();
+            // Restore the saved window state only once on startup and only if the user wants it.
+            // Restoring again on every settings change would make the window jump.
+            if (!windowStateRestored.current) {
+                windowStateRestored.current = true;
+                if (settings.save_window_state) {
+                    restoreState();
+                }
+            }
         }
     }, [restoreState, settingsLoaded, settings, setStateSaverEnabled]);
 
@@ -84,17 +104,6 @@ const App = ({ className }: AppProps) => {
         return appMenuItems(translate);
     }, [translate]);
 
-    // Hide the Ant Design drawer header
-    React.useEffect(() => {
-        if (drawerVisible) {
-            const menuDrawer = document.querySelector(".ant-drawer-header");
-
-            if (menuDrawer && menuDrawer instanceof HTMLElement) {
-                menuDrawer.style.display = "none";
-            }
-        }
-    }, [drawerVisible]);
-
     const onMenuItemClick = React.useCallback((key: unknown) => {
         const keyValue = key as MenuKeys;
         switch (keyValue) {
@@ -122,11 +131,14 @@ const App = ({ className }: AppProps) => {
 
     const onPreferencesClose = React.useCallback(() => {
         setPreferencesVisible(false);
-        void reloadSettings().then(() => {
+        void reloadSettings().then(reloaded => {
             setPreviewDarkMode(null);
-            setTheme?.(settings?.dark_mode ? "dark" : "light");
+            // Use the reloaded settings; the `settings` captured by this callback may be stale.
+            if (reloaded !== null) {
+                setTheme?.(reloaded.dark_mode ? "dark" : "light");
+            }
         });
-    }, [reloadSettings, setTheme, settings?.dark_mode]);
+    }, [reloadSettings, setTheme]);
 
     // This effect occurs when the theme token has been changed and updates the
     // root and body element colors to match to the new theme.
@@ -148,11 +160,17 @@ const App = ({ className }: AppProps) => {
     }, []);
 
     if (!settingsLoaded || settings === null) {
-        return <div>Loading...</div>;
+        return (
+            <>
+                {notificationContext}
+                <div>Loading...</div>
+            </>
+        );
     }
 
     return (
         <>
+            {notificationContext}
             {!mobile && (
                 <StyledTitle //
                     title="TauriTemplate"
@@ -236,7 +254,8 @@ const App = ({ className }: AppProps) => {
             <Drawer //
                 onClose={onCloseDrawer}
                 open={drawerVisible}
-                width="70%"
+                size="70%"
+                closable={false}
             >
                 <AppMenu //
                     className="AppMenu"

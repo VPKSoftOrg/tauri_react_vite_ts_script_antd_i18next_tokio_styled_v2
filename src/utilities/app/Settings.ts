@@ -43,13 +43,46 @@ export type Settings = {
 };
 
 /**
+ * The default settings. These match the `AppConfig::default` values of the Tauri backend.
+ */
+const defaultSettings: Settings = {
+    locale: "en",
+    save_window_state: false,
+    dark_mode: false,
+    error: false,
+    error_message: "",
+};
+
+/**
+ * Reads the cached settings from the local storage.
+ * A missing or unreadable (e.g. corrupted) cache entry is removed and `null` is returned.
+ * @returns {Settings | null} The cached settings or `null`.
+ */
+const readLocalSettings = (): Settings | null => {
+    try {
+        const settingDeserialized = globalThis.localStorage.getItem("settings");
+        if (settingDeserialized === null) {
+            return null;
+        }
+        const parsed = JSON.parse(settingDeserialized) as Settings | null;
+        return parsed !== null && typeof parsed === "object" ? parsed : null;
+    } catch {
+        try {
+            globalThis.localStorage.removeItem("settings");
+        } catch {
+            // The local storage is not available; nothing to clean up.
+        }
+        return null;
+    }
+};
+
+/**
  * Loads the application settings from the settings file.
  * Also the local storage is updated with the setting data so it can be used without a reload.
  * @returns {Promise<Settings>} A promise to the application settings.
  */
 const loadSettings = async () => {
-    const settingDeserialized = globalThis.localStorage.getItem("settings") as string | null;
-    const localSettings = settingDeserialized === null ? null : (JSON.parse(settingDeserialized) as Settings);
+    const localSettings = readLocalSettings();
     if (localSettings !== null && !localSettings.error) {
         return localSettings;
     }
@@ -83,20 +116,27 @@ const saveSettings = async (settings: Settings) => {
 const useSettings = (
     onSettingsSavedCallback?: (setting: Settings) => void,
     onErrorCallback?: (error: Error | string | unknown) => void
-): [Settings | null, boolean, (settings: Settings) => Promise<void>, () => Promise<void>] => {
+): [Settings | null, boolean, (settings: Settings) => Promise<void>, () => Promise<Settings | null>] => {
     const [currentSettings, setCurrentSettings] = React.useState<Settings | null>(null);
 
-    const reloadSettings = React.useCallback(async () => {
+    const reloadSettings = React.useCallback(async (): Promise<Settings | null> => {
         try {
             const settings = await loadSettings();
             if (settings.error) {
+                // Report the error, but keep the application usable with the default
+                // values the backend returns along with the error.
                 onErrorCallback?.(new Error(settings.error_message));
-                setCurrentSettings(null);
-                return;
+                const fallback: Settings = { ...settings, error: false, error_message: "" };
+                setCurrentSettings(fallback);
+                return fallback;
             }
             setCurrentSettings(settings);
+            return settings;
         } catch (error) {
+            // The backend call failed; fall back to the defaults so the application stays usable.
             onErrorCallback?.(error);
+            setCurrentSettings(defaultSettings);
+            return defaultSettings;
         }
     }, [onErrorCallback]);
 
