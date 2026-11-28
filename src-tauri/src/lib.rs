@@ -34,7 +34,13 @@ pub async fn run() {
             .plugin(tauri_plugin_shell::init())
             .plugin(tauri_plugin_updater::Builder::default().build())
             .plugin(tauri_plugin_os::init())
-            .plugin(tauri_plugin_window_state::Builder::default().build())
+            // The frontend restores the window state only when the "save window state" setting is enabled,
+            // so the plugin must not restore it automatically when the window is created.
+            .plugin(
+                tauri_plugin_window_state::Builder::default()
+                    .skip_initial_state("main")
+                    .build(),
+            )
             .invoke_handler(tauri::generate_handler![
                 greet,
                 load_settings,

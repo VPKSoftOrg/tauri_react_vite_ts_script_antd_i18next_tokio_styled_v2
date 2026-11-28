@@ -85,6 +85,13 @@ const AboutPopup = ({
         void open("https://github.com/VPKSoftOrg/tauri_react_vite_ts_script/releases/latest");
     }, []);
 
+    // Download and install the update; report a failure instead of leaving the promise unhandled.
+    const updateClick = React.useCallback(() => {
+        void update().catch(updateError => {
+            notification("error", updateError instanceof Error ? updateError : String(updateError), 5);
+        });
+    }, [notification, update]);
+
     React.useEffect(() => {
         if (error) {
             notification("error", errorMessage, 5);
@@ -158,7 +165,7 @@ SOFTWARE."
                             <Button
                                 className="Popup-UpdateNotify-button"
                                 icon={<DownloadOutlined />}
-                                onClick={update}
+                                onClick={updateClick}
                                 disabled={!shouldUpdate}
                             ></Button>
                         </Tooltip>

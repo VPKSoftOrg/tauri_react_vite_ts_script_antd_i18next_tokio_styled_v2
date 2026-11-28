@@ -23,7 +23,7 @@ SOFTWARE.
 */
 
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
+import { check, type Update } from "@tauri-apps/plugin-updater";
 import * as React from "react";
 import { useTranslate } from "../localization/Localization";
 
@@ -65,33 +65,52 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
     const [manifest, setManifest] = React.useState<UpdateManifest | undefined | null>(null);
     const [checkError, setCheckError] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState("");
-    // (onEvent?: (progress: DownloadEvent) => void): Promise<void>;
-    const [downloadAndInstall, setDownloadAndInstall] = React.useState<
-        ((onEvent?: (progress: DownloadEvent) => void) => Promise<void>) | undefined | null
-    >();
+
+    // The pending update. Kept in a ref: it is a native resource handle, not render state.
+    const pendingUpdate = React.useRef<Update | null>(null);
 
     const { translate } = useTranslate();
 
     const shouldRetry = React.useRef<boolean>(false);
     const retries = React.useRef(0);
+    const checking = React.useRef(false);
+
+    // Releases the native resource of the previously found update.
+    const releasePendingUpdate = React.useCallback(() => {
+        const previous = pendingUpdate.current;
+        pendingUpdate.current = null;
+        if (previous !== null) {
+            void previous.close().catch(() => undefined);
+        }
+    }, []);
 
     // An internal call back to check for updates.
     const checkUpdateInternal = React.useCallback(() => {
+        // Do not start overlapping checks.
+        if (checking.current) {
+            return;
+        }
+        checking.current = true;
+
         check()
             .then((updateResult: Update | null) => {
-                setShouldUpdate(updateResult !== null && updateResult.available);
-                const manifest: UpdateManifest | null =
-                    updateResult !== null && updateResult.available
+                releasePendingUpdate();
+                const available = updateResult !== null && updateResult.available;
+                pendingUpdate.current = available ? updateResult : null;
+                if (updateResult !== null && !available) {
+                    void updateResult.close().catch(() => undefined);
+                }
+
+                setShouldUpdate(available);
+                setManifest(
+                    available
                         ? {
                               version: updateResult.version,
                               date: updateResult.date,
                               body: updateResult.body,
                           }
-                        : null;
-                setDownloadAndInstall(
-                    updateResult !== null && updateResult.available ? updateResult.downloadAndInstall : null
+                        : null
                 );
-                setManifest(manifest);
                 setCheckError(false);
                 retries.current = 0;
                 setErrorMessage("");
@@ -106,10 +125,15 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
                 retries.current++;
                 shouldRetry.current = retries.current < retryCount;
                 setErrorMessage(
-                    translate("updateCheckFailedFile", "File open failed with message '{{error}}'.", { error: error })
+                    translate("updateCheckFailed", "Update check failed with message '{{error}}'.", {
+                        error: String(error),
+                    })
                 );
+            })
+            .finally(() => {
+                checking.current = false;
             });
-    }, [retryCount, translate]);
+    }, [releasePendingUpdate, retryCount, translate]);
 
     const checkUpdateExternal = React.useCallback(() => {
         retries.current = 0;
@@ -117,29 +141,41 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
         checkUpdateInternal();
     }, [checkUpdateInternal]);
 
-    // Check for updates.
+    // Check for updates once when the hook becomes active.
     React.useEffect(() => {
-        if (!passive || (shouldRetry.current && retries.current < retryCount)) {
+        if (!passive) {
+            retries.current = 0;
+            shouldRetry.current = false;
             checkUpdateInternal();
         }
-    }, [checkUpdateInternal, passive, retryCount]);
+    }, [checkUpdateInternal, passive]);
 
+    // Retry failed checks periodically while the hook is active.
     React.useEffect(() => {
-        const timeout = setInterval(() => {
-            if (!passive || (shouldRetry.current && retries.current < retryCount)) {
+        if (passive) {
+            return;
+        }
+
+        const interval = setInterval(() => {
+            if (shouldRetry.current && retries.current < retryCount) {
                 checkUpdateInternal();
             }
         }, 5_000);
 
-        return () => clearInterval(timeout);
+        return () => clearInterval(interval);
     }, [checkUpdateInternal, passive, retryCount]);
 
-    const updateCallback = React.useCallback(() => {
-        if (!downloadAndInstall) {
-            throw new Error("downloadAndInstall is undefined");
+    // Release the native update resource on unmount.
+    React.useEffect(() => releasePendingUpdate, [releasePendingUpdate]);
+
+    const updateCallback = React.useCallback(async () => {
+        const update = pendingUpdate.current;
+        if (update === null) {
+            throw new Error("No update is available to install.");
         }
-        return downloadAndInstall().then(relaunch);
-    }, [downloadAndInstall]);
+        await update.downloadAndInstall();
+        await relaunch();
+    }, []);
 
     return [shouldUpdate, manifest, checkUpdateExternal, updateCallback, checkError, errorMessage];
 };
