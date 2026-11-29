@@ -21,6 +21,13 @@
         }
       },
       {
+        // Terminates the background `ui:dev` task (the `postDebugTask` of "Tauri Development Debug").
+        "label": "ui:dev:stop",
+        "type": "shell",
+        "command": "echo ${input:terminateUiDev}",
+        "problemMatcher": []
+      },
+      {
         "label": "ui:build",
         "type": "shell",
         "command": "npm run build",
@@ -34,6 +41,14 @@
         "group": "build",
         "label": "npm: build",
         "detail": "next build"
+      }
+    ],
+    "inputs": [
+      {
+        "id": "terminateUiDev",
+        "type": "command",
+        "command": "workbench.action.tasks.terminate",
+        "args": "ui:dev"
       }
     ]
   }

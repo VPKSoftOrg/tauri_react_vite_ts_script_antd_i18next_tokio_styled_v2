@@ -54,56 +54,38 @@ const defaultSettings: Settings = {
 };
 
 /**
- * Reads the cached settings from the local storage.
- * A missing or unreadable (e.g. corrupted) cache entry is removed and `null` is returned.
- * @returns {Settings | null} The cached settings or `null`.
+ * Removes the settings cache older versions kept in the WebView's local storage.
+ * The cache shadowed the settings file: it was read instead of the file whenever it existed,
+ * and the development and release builds each had their own copy while sharing the file.
  */
-const readLocalSettings = (): Settings | null => {
+const removeLegacySettingsCache = () => {
     try {
-        const settingDeserialized = globalThis.localStorage.getItem("settings");
-        if (settingDeserialized === null) {
-            return null;
-        }
-        const parsed = JSON.parse(settingDeserialized) as Settings | null;
-        return parsed !== null && typeof parsed === "object" ? parsed : null;
+        globalThis.localStorage.removeItem("settings");
     } catch {
-        try {
-            globalThis.localStorage.removeItem("settings");
-        } catch {
-            // The local storage is not available; nothing to clean up.
-        }
-        return null;
+        // The local storage is not available; nothing to clean up.
     }
 };
 
 /**
  * Loads the application settings from the settings file.
- * Also the local storage is updated with the setting data so it can be used without a reload.
  * @returns {Promise<Settings>} A promise to the application settings.
  */
 const loadSettings = async () => {
-    const localSettings = readLocalSettings();
-    if (localSettings !== null && !localSettings.error) {
-        return localSettings;
-    }
-    const settings = (await invoke("load_settings")) as Settings;
-    if (settings.error) {
-        globalThis.localStorage.removeItem("settings");
-    } else {
-        globalThis.localStorage.setItem("settings", JSON.stringify(settings));
-    }
-    return settings;
+    removeLegacySettingsCache();
+    return (await invoke("load_settings")) as Settings;
 };
 
 /**
- * Saves the application setting into a file.
- * Also the local storage is updated with the setting data so it can be used without a reload.
+ * Saves the application settings into the settings file.
  * @param {Settings} settings The application settings to save into a file.
  * @returns {Promise<void>} A promise to save the application settings.
+ * @throws {Error} If the backend reports that the settings could not be saved.
  */
 const saveSettings = async (settings: Settings) => {
-    await invoke("save_settings", { config: settings });
-    globalThis.localStorage.setItem("settings", JSON.stringify(settings));
+    const saved = (await invoke("save_settings", { config: settings })) as boolean;
+    if (!saved) {
+        throw new Error("Failed to save the settings file.");
+    }
 };
 
 /**
