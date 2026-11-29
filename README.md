@@ -24,6 +24,12 @@ After GitHub *Use this template*:
    
    `node ./index.js --copyright VPKSoft --appName MyNewApp --initialVersion 0.1.0 --appUrl https://www.vpksoft.net --sourceUrl https://github.com/VPKSoft/MyNewApp --manualDownloadUri https://github.com/VPKSoft/MyNewApp/releases/latest --shortDescription "An app for something"` 
 
+## Running in development
+* `npm run tauri dev` runs the application (the Vite dev server on port 1420 and Tauri).
+* Stop `tauri dev` by closing the application window or with Ctrl+C. Killing the Tauri CLI's node process leaves Vite (and the application) running, and the next start fails with "Found another Vite dev process for this project".
+* `npm run stop-dev` stops a leftover Vite dev server of this project. It stops only the node processes running this project's `node_modules/vite/bin/vite.js`.
+* The Visual Studio Code "Tauri Development Debug" launch configuration stops its background `ui:dev` Vite task when debugging ends, through the `postDebugTask` `ui:dev:stop`.
+
 ## Debug instructions to RustRover or Visual Studio Code
 * [Visual Studio Code](https://github.com/VPKSoftOrg/tauri_react_vite_ts_script_antd_i18next_tokio_styled_v2/wiki/Visual-Studio-Code:-Run-and-Debug)
 * [RustRover](https://github.com/VPKSoftOrg/tauri_react_vite_ts_script_antd_i18next_tokio_styled_v2/wiki/RustRover:-Run-and-debug)

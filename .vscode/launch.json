@@ -17,7 +17,9 @@
         },
         "env": { "RUST_BACKTRACE": "1" },
         // task for the `beforeDevCommand` if used, must be configured in `.vscode/tasks.json`
-        "preLaunchTask": "ui:dev"
+        "preLaunchTask": "ui:dev",
+        // Stop the background Vite task when debugging ends; a leftover Vite blocks the next start.
+        "postDebugTask": "ui:dev:stop"
       },
       {
         "type": "lldb",
