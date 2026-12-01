@@ -29,3 +29,60 @@
 h1 {
   text-align: center;
 }
+/* Scrollbars styled to match antd. The colors come from the theme tokens (see AntdThemeContext.tsx). */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--scrollbar-thumb, #91caff);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #1677ff);
+}
+
+/*
+Antd tables, splitter panels and time picker columns set scrollbar-color or scrollbar-width,
+which disables ::-webkit-scrollbar in Chromium; reset them so they match.
+*/
+body .ant-table-wrapper .ant-table {
+  scrollbar-color: auto;
+}
+
+body .ant-splitter .ant-splitter-panel,
+body .ant-picker-dropdown .ant-picker-time-panel-column {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+/* The time picker column paints its own grey thumb; use the shared colors instead. */
+body .ant-picker-dropdown .ant-picker-time-panel-column::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #91caff);
+}
+
+body .ant-picker-dropdown .ant-picker-time-panel-column::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #1677ff);
+}
+
+/* Firefox has no ::-webkit-scrollbar: a thin scrollbar in the same color. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, #91caff) transparent;
+  }
+
+  body .ant-table-wrapper .ant-table,
+  body .ant-splitter .ant-splitter-panel,
+  body .ant-picker-dropdown .ant-picker-time-panel-column {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, #91caff) transparent;
+  }
+}
