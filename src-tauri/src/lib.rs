@@ -1,6 +1,7 @@
 use config::{get_app_config, get_config_path, set_app_config, AppConfig};
 
 mod config;
+pub mod relaunch;
 
 // Learn more about Tauri commands at https://tauri.app/v1/guides/features/command
 #[tauri::command]
@@ -22,6 +23,7 @@ pub async fn run() {
                 greet,
                 load_settings,
                 save_settings,
+                schedule_relaunch_after_update,
             ])
             .run(tauri::generate_context!())
             .expect("error while running tauri application");
@@ -45,6 +47,7 @@ pub async fn run() {
                 greet,
                 load_settings,
                 save_settings,
+                schedule_relaunch_after_update,
             ])
             .run(tauri::generate_context!())
             .expect("error while running tauri application");
@@ -73,4 +76,11 @@ async fn load_settings(app_handle: tauri::AppHandle) -> AppConfig {
 async fn save_settings(config: AppConfig, app_handle: tauri::AppHandle) -> bool {
     let cfg_path = get_config_path(&app_handle).await;
     set_app_config(&cfg_path, config).await
+}
+
+/// Starts a watcher that relaunches the application once the update is installed. The frontend
+/// calls this right before installing the update, which exits the application on Windows.
+#[tauri::command]
+fn schedule_relaunch_after_update() -> Result<(), String> {
+    relaunch::schedule_after_update()
 }
