@@ -25,7 +25,7 @@ SOFTWARE.
 import { DownloadOutlined, ReloadOutlined } from "@ant-design/icons";
 import { getName, getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-shell";
-import { Button, Modal, Tooltip } from "antd";
+import { Button, Modal, Progress, Spin, Tooltip } from "antd";
 import classNames from "classnames";
 import * as React from "react";
 import { styled } from "styled-components";
@@ -58,7 +58,10 @@ const AboutPopup = ({
     const [appVersion, setAppVersion] = React.useState("");
     const [appName, setAppName] = React.useState("");
 
-    const [shouldUpdate, manifest, reCheck, update, error, errorMessage] = useTauriUpdater(!visible);
+    const [shouldUpdate, manifest, reCheck, download, install, progress, error, errorMessage] = useTauriUpdater(
+        !visible
+    );
+    const busy = progress.phase !== "idle";
 
     // Get the application name and current version.
     React.useEffect(() => {
@@ -85,12 +88,28 @@ const AboutPopup = ({
         void open("https://github.com/VPKSoftOrg/tauri_react_vite_ts_script/releases/latest");
     }, []);
 
-    // Download and install the update; report a failure instead of leaving the promise unhandled.
-    const updateClick = React.useCallback(() => {
-        void update().catch(updateError => {
-            notification("error", updateError instanceof Error ? updateError : String(updateError), 5);
-        });
-    }, [notification, update]);
+    // Report a failure instead of leaving the promise unhandled.
+    const notifyUpdateError = React.useCallback(
+        (updateError: unknown) => {
+            notification("error", updateError instanceof Error ? updateError.message : String(updateError), 5);
+        },
+        [notification]
+    );
+
+    // Download the update; installing it is a separate step the user confirms.
+    const downloadClick = React.useCallback(() => {
+        void download().catch(notifyUpdateError);
+    }, [download, notifyUpdateError]);
+
+    // Install the downloaded update; the app closes and starts again with the new version.
+    const installClick = React.useCallback(() => {
+        void install().catch(notifyUpdateError);
+    }, [install, notifyUpdateError]);
+
+    const percent =
+        progress.total !== undefined && progress.total > 0
+            ? Math.min(100, Math.floor((progress.downloaded * 100) / progress.total))
+            : undefined;
 
     React.useEffect(() => {
         if (error) {
@@ -159,21 +178,51 @@ SOFTWARE."
                                 className="Popup-UpdateNotify-button"
                                 icon={<ReloadOutlined />}
                                 onClick={reCheck}
+                                disabled={busy}
                             ></Button>
                         </Tooltip>
-                        <Tooltip title={translate("updateButton")}>
-                            <Button
-                                className="Popup-UpdateNotify-button"
-                                icon={<DownloadOutlined />}
-                                onClick={updateClick}
-                                disabled={!shouldUpdate}
-                            ></Button>
-                        </Tooltip>
+                        <Button
+                            className="Popup-UpdateNotify-button"
+                            type={shouldUpdate ? "primary" : "default"}
+                            icon={<DownloadOutlined />}
+                            onClick={downloadClick}
+                            loading={progress.phase === "downloading"}
+                            disabled={!shouldUpdate || (busy && progress.phase !== "downloading")}
+                        >
+                            {translate("updateButton")}
+                        </Button>
                         <Button className="Popup-UpdateNotify-button" onClick={manualDownloadClick}>
                             {translate("manualDownload")}
                         </Button>
                     </div>
                 </div>
+                {progress.phase === "downloading" && (
+                    <div className="Popup-UpdateProgress">
+                        <div>
+                            {translate("updateDownloading", undefined, {
+                                downloaded:
+                                    progress.total === undefined
+                                        ? formatMegabytes(progress.downloaded)
+                                        : `${formatMegabytes(progress.downloaded)} / ${formatMegabytes(progress.total)}`,
+                            })}
+                        </div>
+                        <Progress percent={percent ?? 0} status="active" showInfo={percent !== undefined} />
+                    </div>
+                )}
+                {progress.phase === "downloaded" && (
+                    <div className="Popup-UpdateReady">
+                        <div className="Popup-UpdateNotify-text">{translate("updateReadyToInstall")}</div>
+                        <Button type="primary" onClick={installClick}>
+                            {translate("installAndRestart")}
+                        </Button>
+                    </div>
+                )}
+                {progress.phase === "installing" && (
+                    <div className="Popup-UpdateReady">
+                        <Spin size="small" />
+                        <div className="Popup-UpdateNotify-text">{translate("updateInstalling")}</div>
+                    </div>
+                )}
                 {error && <div className="VersionCheckError-text">{errorMessage}</div>}
                 <div className="Popup-ButtonRow">
                     <Button //
@@ -186,6 +235,9 @@ SOFTWARE."
         </Modal>
     );
 };
+
+/** Formats a byte count as megabytes with one decimal. */
+const formatMegabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 
 const StyledAboutPopup = styled(AboutPopup)`
     display: flex;
@@ -229,6 +281,17 @@ const StyledAboutPopup = styled(AboutPopup)`
     }
     .Popup-UpdateNotify-button {
         margin-right: 4px;
+    }
+    .Popup-UpdateProgress {
+        margin-bottom: 10px;
+    }
+    .Popup-UpdateReady {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+        margin-bottom: 10px;
     }
     .Popup-UpdateNotify-text-updates {
         color: ${p => p.textColor};

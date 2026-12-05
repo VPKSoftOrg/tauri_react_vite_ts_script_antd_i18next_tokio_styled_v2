@@ -22,8 +22,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check, type Update } from "@tauri-apps/plugin-updater";
+import { check, type DownloadEvent, type Update } from "@tauri-apps/plugin-updater";
 import * as React from "react";
 import { useTranslate } from "../localization/Localization";
 
@@ -40,8 +41,23 @@ type UpdateManifest = {
 type Manifest = UpdateManifest | undefined | null;
 /** Re-check the the application updates. */
 type ReCheck = () => void;
-/** Updates the app and relaunches the app afterwards. */
-type UpdatePromise = () => Promise<void>;
+/** Downloads the pending update without installing it. */
+type DownloadPromise = () => Promise<void>;
+/** Installs the downloaded update, which closes the app, and relaunches the app afterwards. */
+type InstallPromise = () => Promise<void>;
+
+/** The phase of the update installation. */
+type UpdatePhase = "idle" | "downloading" | "downloaded" | "installing";
+
+/** The download progress of the update. */
+type UpdateProgress = {
+    /** The phase of the update installation. */
+    phase: UpdatePhase;
+    /** The number of bytes downloaded so far. */
+    downloaded: number;
+    /** The size of the update in bytes, `undefined` if the server did not tell it. */
+    total: number | undefined;
+};
 
 /**
  * A result data for the {@link useTauriUpdater} hook.
@@ -50,10 +66,14 @@ type TauriUpdaterResult = [
     shouldUpdate: ShouldUpdate,
     manifest: Manifest,
     reCheck: ReCheck,
-    update: UpdatePromise,
+    download: DownloadPromise,
+    install: InstallPromise,
+    progress: UpdateProgress,
     checkError: boolean,
     errorMessage: string,
 ];
+
+const idleProgress: UpdateProgress = { phase: "idle", downloaded: 0, total: undefined };
 
 /**
  * A custom hook for Tauri updater check. See: https://v2.tauri.app/plugin/updater/.
@@ -65,6 +85,7 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
     const [manifest, setManifest] = React.useState<UpdateManifest | undefined | null>(null);
     const [checkError, setCheckError] = React.useState(false);
     const [errorMessage, setErrorMessage] = React.useState("");
+    const [progress, setProgress] = React.useState<UpdateProgress>(idleProgress);
 
     // The pending update. Kept in a ref: it is a native resource handle, not render state.
     const pendingUpdate = React.useRef<Update | null>(null);
@@ -84,10 +105,17 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
         }
     }, []);
 
+    // The current phase, readable from callbacks without re-creating them.
+    const phase = React.useRef<UpdatePhase>("idle");
+    const changeProgress = React.useCallback((value: UpdateProgress) => {
+        phase.current = value.phase;
+        setProgress(value);
+    }, []);
+
     // An internal call back to check for updates.
     const checkUpdateInternal = React.useCallback(() => {
-        // Do not start overlapping checks.
-        if (checking.current) {
+        // Do not start overlapping checks, nor replace an update that is being downloaded or installed.
+        if (checking.current || phase.current !== "idle") {
             return;
         }
         checking.current = true;
@@ -117,9 +145,7 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
                 shouldRetry.current = false;
             })
             .catch(error => {
-                // eslint-disable-next-line unicorn/no-useless-undefined
                 setShouldUpdate(undefined);
-                // eslint-disable-next-line unicorn/no-useless-undefined
                 setManifest(undefined);
                 setCheckError(true);
                 retries.current++;
@@ -168,17 +194,65 @@ const useTauriUpdater = (passive: boolean, retryCount: number = 5): TauriUpdater
     // Release the native update resource on unmount.
     React.useEffect(() => releasePendingUpdate, [releasePendingUpdate]);
 
-    const updateCallback = React.useCallback(async () => {
+    const downloadCallback = React.useCallback(async () => {
         const update = pendingUpdate.current;
         if (update === null) {
-            throw new Error("No update is available to install.");
+            throw new Error("No update is available to download.");
         }
-        await update.downloadAndInstall();
-        await relaunch();
-    }, []);
+        if (phase.current !== "idle") {
+            return;
+        }
 
-    return [shouldUpdate, manifest, checkUpdateExternal, updateCallback, checkError, errorMessage];
+        let downloaded = 0;
+        let total: number | undefined;
+        changeProgress({ phase: "downloading", downloaded, total });
+        try {
+            await update.download((event: DownloadEvent) => {
+                if (event.event === "Started") {
+                    total = event.data.contentLength;
+                } else if (event.event === "Progress") {
+                    downloaded += event.data.chunkLength;
+                }
+                changeProgress({ phase: "downloading", downloaded, total });
+            });
+            changeProgress({ phase: "downloaded", downloaded, total: total ?? downloaded });
+        } catch (error) {
+            changeProgress(idleProgress);
+            throw error;
+        }
+    }, [changeProgress]);
+
+    const installCallback = React.useCallback(async () => {
+        const update = pendingUpdate.current;
+        if (update === null || phase.current !== "downloaded") {
+            throw new Error("No downloaded update is available to install.");
+        }
+
+        changeProgress({ ...progress, phase: "installing" });
+        try {
+            // On Windows installing exits the app before anything after it runs, so a watcher started by the
+            // backend relaunches the new version. The installer's own restart is turned off so the app starts once.
+            await invoke<void>("schedule_relaunch_after_update");
+            await update.install({ restartAfterInstall: false });
+            // Reached on other platforms only.
+            await relaunch();
+        } catch (error) {
+            changeProgress({ ...progress, phase: "downloaded" });
+            throw error;
+        }
+    }, [changeProgress, progress]);
+
+    return [
+        shouldUpdate,
+        manifest,
+        checkUpdateExternal,
+        downloadCallback,
+        installCallback,
+        progress,
+        checkError,
+        errorMessage,
+    ];
 };
 
-export type { TauriUpdaterResult };
+export type { TauriUpdaterResult, UpdatePhase, UpdateProgress };
 export { useTauriUpdater };
