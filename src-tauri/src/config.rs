@@ -28,7 +28,7 @@ impl ::std::default::Default for AppConfig {
     fn default() -> Self {
         Self {
             locale: "en".to_string(),
-            save_window_state: false,
+            save_window_state: true,
             error: false,
             error_message: "".to_string(),
             dark_mode: false,
@@ -50,7 +50,7 @@ impl AppConfig {
             error_message: format!("{}: '{}'", emsg, cfg_path),
             error: true,
             locale: "en".to_string(),
-            save_window_state: false,
+            save_window_state: true,
             dark_mode: false,
         }
     }
