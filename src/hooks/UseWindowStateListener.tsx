@@ -105,7 +105,16 @@ const useWindowStateSaverImplemented = (intervalMs: number) => {
         void restoreStateCurrent(StateFlags.ALL);
     }, []);
 
-    return { stateSaverEnabled, setStateSaverEnabled, restoreState };
+    // Saves the current window state now. A failure is ignored: the plugin also saves the state on exit.
+    const saveWindowStateNow = React.useCallback(async () => {
+        try {
+            await saveWindowState(StateFlags.ALL);
+        } catch {
+            // The state cached from the move and resize events is saved on exit.
+        }
+    }, []);
+
+    return { stateSaverEnabled, setStateSaverEnabled, restoreState, saveWindowState: saveWindowStateNow };
 };
 
 /**
@@ -124,7 +133,10 @@ const useWindowStateSaverEmpty = (_intervalMs: number) => {
     // biome-ignore lint/suspicious/noEmptyBlockStatements: intentional no-op placeholder
     const restoreState = React.useCallback(() => {}, []);
 
-    return { stateSaverEnabled, setStateSaverEnabled, restoreState };
+    // biome-ignore lint/suspicious/noEmptyBlockStatements: intentional no-op placeholder
+    const saveWindowState = React.useCallback(async () => {}, []);
+
+    return { stateSaverEnabled, setStateSaverEnabled, restoreState, saveWindowState };
 };
 
 // Android and iOS does not support window state saving
