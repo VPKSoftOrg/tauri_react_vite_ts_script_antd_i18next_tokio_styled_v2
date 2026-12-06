@@ -47,7 +47,7 @@ export type Settings = {
  */
 const defaultSettings: Settings = {
     locale: "en",
-    save_window_state: false,
+    save_window_state: true,
     dark_mode: false,
     error: false,
     error_message: "",
