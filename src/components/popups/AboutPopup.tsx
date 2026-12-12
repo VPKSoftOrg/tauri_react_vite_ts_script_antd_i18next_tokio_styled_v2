@@ -31,6 +31,7 @@ import * as React from "react";
 import { styled } from "styled-components";
 import { useTauriUpdater } from "../../hooks/UseTauriUpdater";
 import { useTranslate } from "../../localization/Localization";
+import { appUrl, copyrightHolder, copyrightYear, manualDownloadUrl, sourceUrl } from "../../utilities/app/AppInfo";
 import { GithubLogo, LogoImage } from "../../utilities/app/Images";
 import { useNotify } from "../../utilities/app/Notify";
 import type { CommonProps } from "../Types";
@@ -73,19 +74,19 @@ const AboutPopup = ({
         });
     }, []);
 
-    // Open the https://tauri.app URL when the corresponding component is clicked.
+    // Open the application web site when the corresponding component is clicked.
     const openAppUrl = React.useCallback(() => {
-        void open("https://tauri.app");
+        void open(appUrl);
     }, []);
 
-    // Open the github.com URL when the corresponding component is clicked.
+    // Open the source code repository when the corresponding component is clicked.
     const openGitHubUrl = React.useCallback(() => {
-        void open("https://github.com/VPKSoftOrg/tauri_react_vite_ts_script");
+        void open(sourceUrl);
     }, []);
 
-    // Open the latest release from the github.com.
+    // Open the manual download page.
     const manualDownloadClick = React.useCallback(() => {
-        void open("https://github.com/VPKSoftOrg/tauri_react_vite_ts_script/releases/latest");
+        void open(manualDownloadUrl);
     }, []);
 
     // Report a failure instead of leaving the promise unhandled.
@@ -129,12 +130,12 @@ const AboutPopup = ({
         >
             {contextHolder}
             <div className={classNames(AboutPopup.name, className)}>
-                <div className="Popup-versionText">{`${appName}, ${translate("copyright")} © 2024 VPKSoft, v.${appVersion}`}</div>
+                <div className="Popup-versionText">{`${appName}, ${translate("copyright")} © ${copyrightYear} ${copyrightHolder}, v.${appVersion}`}</div>
                 <div className="Popup-licenseText">{translate("license")}</div>
                 <div className="Popup-licenseContent">
                     {`MIT License
 
-Copyright (c) 2024 #COPYRIGHT#
+Copyright (c) ${copyrightYear} ${copyrightHolder}
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

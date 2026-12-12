@@ -12,7 +12,9 @@
         "release": "tauri build",
         "lint": "biome lint && biome format && biome check",
         "lint-fix": "biome lint --write && biome format --write && biome check --write",
-        "stop-dev": "node scripts/stop-dev.mjs"
+        "stop-dev": "node scripts/stop-dev.mjs",
+        "init-template": "node scripts/init-template.mjs",
+        "test-init-template": "node --test scripts/init-template.test.mjs"
     },
     "dependencies": {
         "@ant-design/icons": "^6.3.4",
