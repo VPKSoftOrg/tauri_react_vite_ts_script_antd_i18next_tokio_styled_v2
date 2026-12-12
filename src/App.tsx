@@ -1,13 +1,11 @@
-import { invoke } from "@tauri-apps/api/core";
 import { type } from "@tauri-apps/plugin-os";
 import { exit } from "@tauri-apps/plugin-process";
-import { Button, Drawer, Form, Input } from "antd";
+import { Drawer } from "antd";
 import classNames from "classnames";
 import * as React from "react";
-import { useState } from "react";
 import { styled } from "styled-components";
-import reactLogo from "./assets/react.svg";
 import "./App.css";
+import { GreetingDemo } from "./components/app/GreetingDemo";
 import { StyledTitle } from "./components/app/WindowTitle";
 import { AboutPopup } from "./components/popups/AboutPopup";
 import { PreferencesPopup } from "./components/popups/PreferencesPopup";
@@ -18,6 +16,7 @@ import { useTranslate } from "./localization/Localization";
 import { AppMenu } from "./menu/AppMenu";
 import { AppMenuToolbar } from "./menu/AppMenuToolbar";
 import { appMenuItems, type MenuKeys } from "./menu/MenuItems";
+import { appTitle } from "./utilities/app/AppInfo";
 import { useNotify } from "./utilities/app/Notify";
 import { useSettings } from "./utilities/app/Settings";
 
@@ -31,8 +30,6 @@ const mobile = osType === "ios" || osType === "android";
  * @return {JSX.Element} The rendered application component.
  */
 const App = ({ className }: AppProps) => {
-    const [greetMsg, setGreetMsg] = useState("");
-    const [name, setName] = useState("");
     const [aboutPopupVisible, setAboutPopupVisible] = React.useState(false);
     const [preferencesVisible, setPreferencesVisible] = React.useState(false);
     const [notificationContext, notification] = useNotify();
@@ -77,17 +74,6 @@ const App = ({ className }: AppProps) => {
         }
     }, [setLocale, setTheme, settings]);
 
-    const greet = React.useCallback(async () => {
-        // Learn more about Tauri commands at https://tauri.app/v1/guides/features/command
-        if (name.trim().length > 0) {
-            setGreetMsg(await invoke("greet", { name }));
-        }
-    }, [name]);
-
-    React.useEffect(() => {
-        void greet();
-    }, [greet]);
-
     // The title bar closes the window with destroy(), which skips the close-requested event the window-state
     // plugin uses to record the final state (e.g. maximized), and on exit the destroyed window is gone. Save it first.
     const onClose = React.useCallback(async () => {
@@ -97,10 +83,6 @@ const App = ({ className }: AppProps) => {
 
     const aboutPopupClose = React.useCallback(() => {
         setAboutPopupVisible(false);
-    }, []);
-
-    const onFinish = React.useCallback(async (e: { greetName: string }) => {
-        setName(e.greetName);
     }, []);
 
     const menuItems = React.useMemo(() => {
@@ -176,7 +158,7 @@ const App = ({ className }: AppProps) => {
             {notificationContext}
             {!mobile && (
                 <StyledTitle //
-                    title="TauriTemplate"
+                    title={appTitle}
                     onClose={onClose}
                     darkMode={previewDarkMode ?? settings.dark_mode ?? false}
                     maximizeTitle={translate("maximize")}
@@ -193,51 +175,7 @@ const App = ({ className }: AppProps) => {
             <div //
                 className={classNames(App.name, className)}
             >
-                <h1>Welcome to Tauri!</h1>
-
-                <div className="row">
-                    <a href="https://vitejs.dev" target="_blank" rel="noreferrer">
-                        <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-                    </a>
-                    <a href="https://tauri.app" target="_blank" rel="noreferrer">
-                        <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-                    </a>
-                    <a href="https://reactjs.org" target="_blank" rel="noreferrer">
-                        <img src={reactLogo} className="logo react" alt="React logo" />
-                    </a>
-                </div>
-
-                <div className="row">
-                    <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-                </div>
-
-                <Form className="row" onFinish={onFinish}>
-                    <Form.Item
-                        name="greetName"
-                        rules={[
-                            {
-                                required: true,
-                                message: translate("enterNameHolder"),
-                            },
-                        ]}
-                    >
-                        <Input id="greet-input" />
-                    </Form.Item>
-                    <Form.Item
-                        wrapperCol={{
-                            offset: 8,
-                            span: 16,
-                        }}
-                    >
-                        <Button type="primary" htmlType="submit">
-                            Submit
-                        </Button>
-                    </Form.Item>
-                </Form>
-
-                <div className="row">
-                    <p>{greetMsg}</p>
-                </div>
+                <GreetingDemo />
             </div>
             <AboutPopup //
                 visible={aboutPopupVisible}

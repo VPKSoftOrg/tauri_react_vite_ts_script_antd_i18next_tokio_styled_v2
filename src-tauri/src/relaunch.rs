@@ -239,9 +239,9 @@ mod tests {
 
     #[test]
     fn normal_launches_are_not_watchers() {
-        assert_eq!(parse_watcher_args(&args(&["tauri_template.exe"])), None);
+        assert_eq!(parse_watcher_args(&args(&["app.exe"])), None);
         assert_eq!(
-            parse_watcher_args(&args(&["tauri_template.exe", "C:\\data\\file.bin"])),
+            parse_watcher_args(&args(&["app.exe", "C:\\data\\file.bin"])),
             None
         );
     }
@@ -254,12 +254,12 @@ mod tests {
                 WATCHER_SWITCH,
                 "1234",
                 "1700000000000000000",
-                "C:\\Program Files\\TauriTemplate\\tauri_template.exe"
+                "C:\\Program Files\\App\\app.exe"
             ])),
             Some(Some(WatcherArgs {
                 app_pid: 1234,
                 modified: 1_700_000_000_000_000_000,
-                exe: "C:\\Program Files\\TauriTemplate\\tauri_template.exe".into(),
+                exe: "C:\\Program Files\\App\\app.exe".into(),
             }))
         );
     }

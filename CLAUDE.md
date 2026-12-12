@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+<!-- template-only:start -->
+@AGENTS.md
+
+<!-- template-only:end -->
 A GitHub template for Tauri v2 apps (desktop and mobile): React 19 + Vite + TypeScript + antd 6 + styled-components + i18next frontend in `src/`, Rust/Tokio backend in `src-tauri/`.
 
 ## Commands
@@ -66,4 +70,15 @@ The native title bar is disabled (`decorations: false`); `WindowTitle.tsx` draws
 - Biome enforces PascalCase file names in `src/`, including hooks (`UseTauriUpdater.tsx`).
 - `tsconfig.json` uses the classic JSX runtime (`"jsx": "react"`), so every TSX file must import React.
 - Components are written as a plain component taking `className`, then wrapped with `styled(...)` and exported.
-- The placeholders `TauriTemplate`, `tauri_template`, `0.0.0`, `#COPYRIGHT#` and the template URLs are replaced by `change-name-owner-src/index.js` when someone starts a project from the template (usage in README.md). Keep them intact, and if you add one to a new file, add that file to the script's `files` list.
+- App name, copyright and URLs shown in the UI come from `src/utilities/app/AppInfo.ts`.
+<!-- template-only:start -->
+
+## Template initialization
+
+`npm run init-template` (`scripts/init-template.mjs`) turns a copy of the template into an app. It edits named fields and exact strings and stops if one is missing, so changes to the files it touches may need a matching change there.
+
+- `npm run test-init-template` runs it on temporary copies of the tracked files; run it after changing any of those files. `template-init-test.yml` also builds a generated app, and unlike the other workflows it runs on every pull request.
+- The identity placeholders are `TauriTemplate`, `tauri_template`, version `0.0.0`, `#COPYRIGHT#` (VS Code snippet) and the values in `AppInfo.ts`. Don't add them to new files; use `AppInfo.ts` in the UI.
+- The demo page is only `GreetingDemo.tsx`, the `greet` command and their images, so the script can remove it.
+- Blocks between `template-only` comments in this file, and AGENTS.md, are removed from generated apps.
+<!-- template-only:end -->

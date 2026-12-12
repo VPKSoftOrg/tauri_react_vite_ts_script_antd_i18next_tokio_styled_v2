@@ -13,16 +13,32 @@ The template is for [Tauri version 2+](https://v2.tauri.app/), for the [Version 
 - [RustRover](https://www.jetbrains.com/rust/)
 
 ## To use this template
-After GitHub *Use this template*:
-1. CD into `change-name-owner-src`
-2. Run NPM install: `npm i`
-3. Run the replace script:
+After GitHub *Use this template*, clone your new repository and run in its root folder (needs Node.js, but no `npm install` first):
 
-   `node ./index.js --copyright [your company/your name] --appName [the application name] --initialVersion [0.0.1] --appUrl [the main url for the application web site] --sourceUrl [the source code url for the application source] --manualDownloadUri [an url where the application may be downloaded] --shortDescription [A short one-line description of the application]`
+```
+npm run init-template
+```
 
-   Example:
-   
-   `node ./index.js --copyright VPKSoft --appName MyNewApp --initialVersion 0.1.0 --appUrl https://www.vpksoft.net --sourceUrl https://github.com/VPKSoft/MyNewApp --manualDownloadUri https://github.com/VPKSoft/MyNewApp/releases/latest --shortDescription "An app for something"` 
+It asks for the application's name, copyright holder, URLs and other values, suggests defaults, and then fills them in everywhere. It also removes the demo page and the parts that only concern the template, including itself. Nothing is changed if a value is invalid.
+
+The values can also be given as options. Add `--dry-run` to only see what would change:
+
+```
+npm run init-template -- --appName "My New App" --copyright VPKSoft --shortDescription "An app for something" --appUrl https://www.vpksoft.net --sourceUrl https://github.com/VPKSoft/MyNewApp
+```
+
+| Option | Default |
+|---|---|
+| `--appName`, `--copyright`, `--shortDescription`, `--appUrl`, `--sourceUrl` | Required |
+| `--initialVersion` | `0.1.0` |
+| `--manualDownloadUri` | `<sourceUrl>/releases/latest` |
+| `--packageName` (npm, crate and executable name) | From the name: `my_new_app` |
+| `--identifier` (don't change it after the first release) | From `appUrl`: `net.vpksoft.mynewapp` |
+| `--updaterPubkey` (from `npm run tauri signer generate`) | None: automatic updates are off |
+| `--updaterEndpoint` | `<sourceUrl>/releases/latest/download/latest.json` |
+| `--keepDemo` | The demo page is removed |
+
+The script ends with a list of what is left to do, such as replacing the icons and creating the signing key for updates.
 
 ## Running in development
 * `npm run tauri dev` runs the application (the Vite dev server on port 1420 and Tauri).
