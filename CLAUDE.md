@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+A GitHub template for Tauri v2 apps (desktop and mobile): React 19 + Vite + TypeScript + antd 6 + styled-components + i18next frontend in `src/`, Rust/Tokio backend in `src-tauri/`.
+
+## Commands
+
+- `npm run tauri dev`: run the app (starts Vite on port 1420 itself). Stop it by closing the window or with Ctrl+C; killing the Tauri CLI process orphans Vite and the next start fails with "Found another Vite dev process for this project". `npm run stop-dev` cleans that up.
+- `npm run build`: type check (`tsc`) and build the frontend into `dist/`. `npx tsc --noEmit` only type checks.
+- `npm run lint` / `npm run lint-fix`: Biome lint, format and import sorting.
+- `npm run test-release`: release build without installers (no signing key needed). `npm run release` also bundles.
+- `./run-ci-checks.ps1 -SkipInstall -NoBundle`: run the CI workflow steps locally. The workflows themselves only run on manual dispatch.
+- `cargo test`: the only tests are Rust unit tests; there is no frontend test runner. Single test: `cargo test -p tauri_template --lib relaunch::tests::watcher_arguments_are_read`.
+
+If `npm run lint` fails with "Found a nested root configuration", a git worktree under `.claude/worktrees/` has its own `biome.json`. Use `npx biome check src` (or `npx biome check --write src`) instead; don't run the `biome migrate` it suggests.
+
+## Architecture
+
+### Settings
+
+Settings live in one `config.json` in the app config directory, accessed only through the `load_settings` / `save_settings` commands. Don't cache them in local storage (an earlier cache shadowed the file).
+
+Adding a setting touches all of these:
+- `AppConfig` in `src-tauri/src/config.rs`: the field, `Default` and `AppConfig::error`. `#[serde(default)]` lets older config files load.
+- The `Settings` type and `defaultSettings` in `src/utilities/app/Settings.ts`. Names are snake_case on both sides and the defaults must match the Rust ones.
+- `PreferencesPopup.tsx` for the UI, and `src/localization/*/` for its label.
+
+Load failures don't reject: the backend returns defaults with `error` / `error_message` set, and `useSettings` reports the error and continues with the defaults. These two fields are never persisted.
+
+`App.tsx` owns the settings and applies locale, theme and window state from them. The preferences popup previews dark mode immediately; closing it reloads the settings from the file to undo an unsaved preview.
+
+### Backend
+
+- `lib.rs` has two separate `tauri::Builder` chains, mobile and desktop (only desktop has the window-state plugin). Register commands and plugins in both.
+- Using a new plugin API or window function from the frontend also needs a permission in `src-tauri/capabilities/` (`default.json` or `plugins/<name>/`).
+
+### Window handling
+
+The native title bar is disabled (`decorations: false`); `WindowTitle.tsx` draws it on desktop.
+
+- Its close button calls `destroy()`, which skips the close-requested event, so `App.tsx` saves the window state in `onClose` first.
+- Never listen to `WINDOW_CLOSE_REQUESTED` in JavaScript: it makes Tauri block native closing (Alt+F4, taskbar).
+- The window-state plugin's automatic restore is off (`skip_initial_state`); the frontend restores once at startup if `save_window_state` is set.
+
+### Updater
+
+`useTauriUpdater` (used by `AboutPopup`) checks, downloads, then installs as separate steps. On Windows, installing exits the app immediately, so nothing after `update.install()` runs. Instead, `schedule_relaunch_after_update` starts a copy of the executable from the temp directory in watcher mode, which waits for the installer and starts the new version (`src-tauri/src/relaunch.rs`). `main.rs` must therefore check `run_watcher_if_requested()` before starting Tauri. Other platforms relaunch from the frontend.
+
+### Menu and toolbar
+
+`MenuItems.tsx` (menu) and `ToolbarItems.tsx` (toolbar) define the items. Both use the `MenuKeys` type, and their clicks all go to the `onMenuItemClick` switch in `App.tsx`. On mobile the menu is shown in a drawer.
+
+### Localization
+
+- Strings are in `src/localization/{en,fi}/{ui,messages,settings}.json`. Add each key to both languages. `useTranslate` searches all three files without a namespace prefix, so keys must be unique across them; valid keys are typed from the English files.
+- A new language or file must be registered in `Localization.ts` (`localizationResources`, and `currentLocales` for languages).
+- Backend localization is optional and not set up; `src/localization/rust_i18n_transform` (a separate npm package) converts the JSON files for the `rust-i18n` crate.
+
+### Theming
+
+`AntdThemeContext` switches the antd algorithm. Colors outside antd's reach (body and root background, the scrollbar CSS variables used by `styles.css`) are set from the theme tokens in `updateBackround`.
+
+## Conventions
+
+- Biome enforces PascalCase file names in `src/`, including hooks (`UseTauriUpdater.tsx`).
+- `tsconfig.json` uses the classic JSX runtime (`"jsx": "react"`), so every TSX file must import React.
+- Components are written as a plain component taking `className`, then wrapped with `styled(...)` and exported.
+- The placeholders `TauriTemplate`, `tauri_template`, `0.0.0`, `#COPYRIGHT#` and the template URLs are replaced by `change-name-owner-src/index.js` when someone starts a project from the template (usage in README.md). Keep them intact, and if you add one to a new file, add that file to the script's `files` list.
