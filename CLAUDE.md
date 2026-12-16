@@ -69,8 +69,25 @@ The native title bar is disabled (`decorations: false`); `WindowTitle.tsx` draws
 
 - Biome enforces PascalCase file names in `src/`, including hooks (`UseTauriUpdater.tsx`).
 - `tsconfig.json` uses the classic JSX runtime (`"jsx": "react"`), so every TSX file must import React.
-- Components are written as a plain component taking `className`, then wrapped with `styled(...)` and exported.
 - App name, copyright and URLs shown in the UI come from `src/utilities/app/AppInfo.ts`.
+
+### React components
+
+Every component file in `src/` has the same layout, in this order:
+
+1. The imports.
+2. The props type, named after the component: `type AboutPopupProps = { ... } & CommonProps;`.
+3. The component: `let AboutPopup = ({ className, id, ... }: AboutPopupProps) => { ... };`.
+4. Its styles, assigned to the same name: ``AboutPopup = styled(AboutPopup)`...`;``.
+5. Everything else: other types, constants and helper functions.
+6. The exports, last: `export { AboutPopup };` (and `export type { ... };` for types other files import).
+
+- Declare the component with `let` only because it is reassigned with `styled`; a component that isn't styled or otherwise reassigned (such as `AntdThemeProvider`) uses `const`. Generic components (`let AppToolbar = <T,>(...) => ...`) work the same way.
+- The helpers in part 5 are declared after the component, so a styled template must not read them when the module loads (`${HEIGHT}px` throws a "Cannot access before initialization" error). Wrap such a value in a function (`${() => HEIGHT}px`). Interpolations that take the props (`${p => ...}`) and default parameter values are read later and are fine.
+- Use a literal class name (`classNames("AboutPopup", className)`), not `AboutPopup.name`, which is the styled component's after the reassignment.
+- Only named exports, and no aliases: no `export default`, no `export { A as B }`, no `import { A as B }`, no `export { default as X } from "./x.svg"` (import the default and export it by name). Give things the name they are used by instead (`const useAntdToken = theme.useToken;`). Import named members instead of namespaces, except `import * as React from "react"`, which the classic JSX runtime needs.
+- `CommonProps` (`src/components/Types.ts`) has a required `id`, so every component gets a kebab-case id where it is used (`id="about-popup"`). The component puts it on its root element, and derives the ids of inner or repeated elements from it (`` `${id}-button-${index}` ``), so ids stay unique in the page.
+- An element with more than one prop has each prop on its own line. Biome's formatter does this (`"attributePosition": "multiline"` in `biome.json`), so `npm run lint-fix` fixes it and `npm run lint` reports it. Don't add empty `//` comments to force line breaks.
 <!-- template-only:start -->
 
 ## Template initialization

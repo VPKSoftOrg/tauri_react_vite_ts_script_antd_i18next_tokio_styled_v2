@@ -48,13 +48,7 @@ type AppMenuToolbarProps = {
  * @param param0 The component props: {@link AppMenuToolbarProps}.
  * @returns A component.
  */
-const AppMenuToolbarComponent = ({
-    className, //
-    menuItems,
-    darkMode,
-    mobile,
-    onItemClick,
-}: AppMenuToolbarProps) => {
+let AppMenuToolbar = ({ className, id, menuItems, darkMode, mobile, onItemClick }: AppMenuToolbarProps) => {
     const { translate } = useTranslate();
 
     const onToolbarItemInternal = React.useCallback(
@@ -65,17 +59,20 @@ const AppMenuToolbarComponent = ({
     );
 
     return (
-        <div //
-            className={classNames(AppMenuToolbar.name, className)}
+        <div
+            id={id}
+            className={classNames("AppMenuToolbar", className)}
         >
             {!mobile && (
-                <AppMenu //
+                <AppMenu
+                    id={`${id}-menu`}
                     items={menuItems}
                     onItemClick={onToolbarItemInternal}
                     darkMode={darkMode}
                 />
             )}
-            <AppToolbar //
+            <AppToolbar
+                id={`${id}-toolbar`}
                 toolBarItems={appToolbarItems(mobile, translate)}
                 onItemClick={onToolbarItemInternal}
                 darkMode={darkMode}
@@ -84,7 +81,7 @@ const AppMenuToolbarComponent = ({
     );
 };
 
-const AppMenuToolbar = styled(AppMenuToolbarComponent)`
+AppMenuToolbar = styled(AppMenuToolbar)`
     display: flex;
     flex-direction: column;
     min-height: 0px;

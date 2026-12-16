@@ -8,12 +8,17 @@ import { useTranslate } from "../../localization/Localization";
 import type { CommonProps } from "../Types";
 
 /**
+ * The props for the {@link GreetingDemo} component.
+ */
+type GreetingDemoProps = CommonProps;
+
+/**
  * The demo page of the template, which calls the `greet` command of the backend.
  * `npm run init-template` removes this component unless `--keepDemo` is used.
- * @param param0 The component props: {@link CommonProps}.
+ * @param param0 The component props: {@link GreetingDemoProps}.
  * @returns A component.
  */
-const GreetingDemoComponent = ({ className }: CommonProps) => {
+let GreetingDemo = ({ className, id }: GreetingDemoProps) => {
     const [greetMsg, setGreetMsg] = React.useState("");
     const { translate } = useTranslate();
 
@@ -25,18 +30,45 @@ const GreetingDemoComponent = ({ className }: CommonProps) => {
     }, []);
 
     return (
-        <div className={classNames(GreetingDemo.name, className)}>
+        <div
+            id={id}
+            className={classNames("GreetingDemo", className)}
+        >
             <h1>Welcome to Tauri!</h1>
 
             <div className="row">
-                <a href="https://vitejs.dev" target="_blank" rel="noreferrer">
-                    <img src="/vite.svg" className="logo vite" alt="Vite logo" />
+                <a
+                    href="https://vitejs.dev"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <img
+                        src="/vite.svg"
+                        className="logo vite"
+                        alt="Vite logo"
+                    />
                 </a>
-                <a href="https://tauri.app" target="_blank" rel="noreferrer">
-                    <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
+                <a
+                    href="https://tauri.app"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <img
+                        src="/tauri.svg"
+                        className="logo tauri"
+                        alt="Tauri logo"
+                    />
                 </a>
-                <a href="https://reactjs.org" target="_blank" rel="noreferrer">
-                    <img src={reactLogo} className="logo react" alt="React logo" />
+                <a
+                    href="https://reactjs.org"
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    <img
+                        src={reactLogo}
+                        className="logo react"
+                        alt="React logo"
+                    />
                 </a>
             </div>
 
@@ -44,7 +76,10 @@ const GreetingDemoComponent = ({ className }: CommonProps) => {
                 <p>Click on the Tauri, Vite, and React logos to learn more.</p>
             </div>
 
-            <Form className="row" onFinish={onFinish}>
+            <Form
+                className="row"
+                onFinish={onFinish}
+            >
                 <Form.Item
                     name="greetName"
                     rules={[
@@ -54,7 +89,7 @@ const GreetingDemoComponent = ({ className }: CommonProps) => {
                         },
                     ]}
                 >
-                    <Input id="greet-input" />
+                    <Input id={`${id}-input`} />
                 </Form.Item>
                 <Form.Item
                     wrapperCol={{
@@ -62,7 +97,10 @@ const GreetingDemoComponent = ({ className }: CommonProps) => {
                         span: 16,
                     }}
                 >
-                    <Button type="primary" htmlType="submit">
+                    <Button
+                        type="primary"
+                        htmlType="submit"
+                    >
                         Submit
                     </Button>
                 </Form.Item>
@@ -75,7 +113,7 @@ const GreetingDemoComponent = ({ className }: CommonProps) => {
     );
 };
 
-const GreetingDemo = styled(GreetingDemoComponent)`
+GreetingDemo = styled(GreetingDemo)`
     display: contents;
     .logo {
         height: 6em;

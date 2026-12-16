@@ -6,7 +6,7 @@ import * as React from "react";
 import { styled } from "styled-components";
 import "./App.css";
 import { GreetingDemo } from "./components/app/GreetingDemo";
-import { StyledTitle } from "./components/app/WindowTitle";
+import { WindowTitle } from "./components/app/WindowTitle";
 import { AboutPopup } from "./components/popups/AboutPopup";
 import { PreferencesPopup } from "./components/popups/PreferencesPopup";
 import type { CommonProps } from "./components/Types";
@@ -21,15 +21,13 @@ import { useNotify } from "./utilities/app/Notify";
 import { useSettings } from "./utilities/app/Settings";
 
 type AppProps = CommonProps;
-const osType = type();
-const mobile = osType === "ios" || osType === "android";
 
 /**
  * Renders the main application component.
  *
  * @return {JSX.Element} The rendered application component.
  */
-const App = ({ className }: AppProps) => {
+let App = ({ className, id }: AppProps) => {
     const [aboutPopupVisible, setAboutPopupVisible] = React.useState(false);
     const [preferencesVisible, setPreferencesVisible] = React.useState(false);
     const [notificationContext, notification] = useNotify();
@@ -157,7 +155,8 @@ const App = ({ className }: AppProps) => {
         <>
             {notificationContext}
             {!mobile && (
-                <StyledTitle //
+                <WindowTitle
+                    id="window-title"
                     title={appTitle}
                     onClose={onClose}
                     darkMode={previewDarkMode ?? settings.dark_mode ?? false}
@@ -166,24 +165,28 @@ const App = ({ className }: AppProps) => {
                     closeTitle={translate("close")}
                 />
             )}
-            <AppMenuToolbar //
+            <AppMenuToolbar
+                id="app-menu-toolbar"
                 mobile={mobile}
                 menuItems={menuItems}
                 onItemClick={onMenuItemClick}
                 darkMode={previewDarkMode ?? settings.dark_mode ?? false}
             />
-            <div //
-                className={classNames(App.name, className)}
+            <div
+                id={id}
+                className={classNames("App", className)}
             >
-                <GreetingDemo />
+                <GreetingDemo id="greeting-demo" />
             </div>
-            <AboutPopup //
+            <AboutPopup
+                id="about-popup"
                 visible={aboutPopupVisible}
                 onClose={aboutPopupClose}
                 textColor="white"
             />
             {updateSettings && (
-                <PreferencesPopup //
+                <PreferencesPopup
+                    id="preferences-popup"
                     visible={preferencesVisible}
                     onClose={onPreferencesClose}
                     updateSettings={updateSettings}
@@ -192,13 +195,14 @@ const App = ({ className }: AppProps) => {
                     toggleDarkMode={toggleDarkMode}
                 />
             )}
-            <Drawer //
+            <Drawer
                 onClose={onCloseDrawer}
                 open={drawerVisible}
                 size="70%"
                 closable={false}
             >
-                <AppMenu //
+                <AppMenu
+                    id="drawer-menu"
                     className="AppMenu"
                     mode="inline"
                     items={menuItems}
@@ -210,7 +214,7 @@ const App = ({ className }: AppProps) => {
     );
 };
 
-const SyledApp = styled(App)`
+App = styled(App)`
     height: 100%;
     width: 100%;
     display: contents;
@@ -219,4 +223,7 @@ const SyledApp = styled(App)`
     }
 `;
 
-export { SyledApp as App };
+const osType = type();
+const mobile = osType === "ios" || osType === "android";
+
+export { App };

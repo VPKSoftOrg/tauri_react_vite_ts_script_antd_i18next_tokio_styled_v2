@@ -48,11 +48,12 @@ type AboutPopupProps = {
     textColor: string;
 } & CommonProps;
 
-const AboutPopup = ({
-    className, //
-    visible,
-    onClose,
-}: AboutPopupProps) => {
+/**
+ * A popup showing the application version, license and updates.
+ * @param param0 The component props: {@link AboutPopupProps}.
+ * @returns A component.
+ */
+let AboutPopup = ({ className, id, visible, onClose }: AboutPopupProps) => {
     const { translate } = useTranslate();
     const [contextHolder, notification] = useNotify();
 
@@ -119,7 +120,7 @@ const AboutPopup = ({
     }, [error, errorMessage, notification]);
 
     return (
-        <Modal //
+        <Modal
             title={translate("about")}
             onOk={onClose}
             open={visible}
@@ -129,7 +130,10 @@ const AboutPopup = ({
             centered
         >
             {contextHolder}
-            <div className={classNames(AboutPopup.name, className)}>
+            <div
+                id={id}
+                className={classNames("AboutPopup", className)}
+            >
                 <div className="Popup-versionText">{`${appName}, ${translate("copyright")} © ${copyrightYear} ${copyrightHolder}, v.${appVersion}`}</div>
                 <div className="Popup-licenseText">{translate("license")}</div>
                 <div className="Popup-licenseContent">
@@ -157,13 +161,19 @@ SOFTWARE."
                 `}
                 </div>
                 <div className="LogoImages">
-                    <img src={LogoImage} className="LogoImage" onClick={openAppUrl} />
+                    <img
+                        src={LogoImage}
+                        className="LogoImage"
+                        onClick={openAppUrl}
+                    />
 
-                    <img src={GithubLogo} className="LogoImage" onClick={openGitHubUrl} />
+                    <img
+                        src={GithubLogo}
+                        className="LogoImage"
+                        onClick={openGitHubUrl}
+                    />
                 </div>
-                <div
-                    className="Popup-UpdateNotify" //
-                >
+                <div className="Popup-UpdateNotify">
                     {shouldUpdate ? (
                         <div className={classNames("Popup-UpdateNotify-text", "Popup-UpdateNotify-text-updates")}>
                             {translate("newVersionAvailable")}
@@ -192,7 +202,10 @@ SOFTWARE."
                         >
                             {translate("updateButton")}
                         </Button>
-                        <Button className="Popup-UpdateNotify-button" onClick={manualDownloadClick}>
+                        <Button
+                            className="Popup-UpdateNotify-button"
+                            onClick={manualDownloadClick}
+                        >
                             {translate("manualDownload")}
                         </Button>
                     </div>
@@ -207,13 +220,20 @@ SOFTWARE."
                                         : `${formatMegabytes(progress.downloaded)} / ${formatMegabytes(progress.total)}`,
                             })}
                         </div>
-                        <Progress percent={percent ?? 0} status="active" showInfo={percent !== undefined} />
+                        <Progress
+                            percent={percent ?? 0}
+                            status="active"
+                            showInfo={percent !== undefined}
+                        />
                     </div>
                 )}
                 {progress.phase === "downloaded" && (
                     <div className="Popup-UpdateReady">
                         <div className="Popup-UpdateNotify-text">{translate("updateReadyToInstall")}</div>
-                        <Button type="primary" onClick={installClick}>
+                        <Button
+                            type="primary"
+                            onClick={installClick}
+                        >
                             {translate("installAndRestart")}
                         </Button>
                     </div>
@@ -226,21 +246,14 @@ SOFTWARE."
                 )}
                 {error && <div className="VersionCheckError-text">{errorMessage}</div>}
                 <div className="Popup-ButtonRow">
-                    <Button //
-                        onClick={onClose}
-                    >
-                        {translate("ok")}
-                    </Button>
+                    <Button onClick={onClose}>{translate("ok")}</Button>
                 </div>
             </div>
         </Modal>
     );
 };
 
-/** Formats a byte count as megabytes with one decimal. */
-const formatMegabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
-
-const StyledAboutPopup = styled(AboutPopup)`
+AboutPopup = styled(AboutPopup)`
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -317,4 +330,7 @@ const StyledAboutPopup = styled(AboutPopup)`
     }
 `;
 
-export { StyledAboutPopup as AboutPopup };
+/** Formats a byte count as megabytes with one decimal. */
+const formatMegabytes = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
+
+export { AboutPopup };

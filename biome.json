@@ -133,6 +133,7 @@
     "javascript": {
         "formatter": {
             "quoteStyle": "double",
+            "attributePosition": "multiline",
             "arrowParentheses": "asNeeded",
             "trailingCommas": "es5",
             "lineEnding": "lf"

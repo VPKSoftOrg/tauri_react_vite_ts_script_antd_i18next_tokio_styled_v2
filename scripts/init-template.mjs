@@ -427,7 +427,7 @@ const applyChanges = (v, keepDemo) => {
 
     if (!keepDemo) {
         replace("src/App.tsx", 'import { GreetingDemo } from "./components/app/GreetingDemo";\n', "");
-        replace("src/App.tsx", "<GreetingDemo />", "<h1>{appTitle}</h1>");
+        replace("src/App.tsx", '<GreetingDemo id="greeting-demo" />', "<h1>{appTitle}</h1>");
         replace("index.html", '    <link rel="icon" type="image/svg+xml" href="/vite.svg" />\n', "");
         const lib = read("src-tauri/src/lib.rs");
         const command = /\/\/ Learn more about Tauri commands[^\n]*\n#\[tauri::command\]\nfn greet\([\s\S]*?\n\}\n\n/;

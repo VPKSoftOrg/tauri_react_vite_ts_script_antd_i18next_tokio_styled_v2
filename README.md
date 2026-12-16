@@ -46,6 +46,9 @@ The script ends with a list of what is left to do, such as replacing the icons a
 * `npm run stop-dev` stops a leftover Vite dev server of this project. It stops only the node processes running this project's `node_modules/vite/bin/vite.js`.
 * The Visual Studio Code "Tauri Development Debug" launch configuration stops its background `ui:dev` Vite task when debugging ends, through the `postDebugTask` `ui:dev:stop`.
 
+## Writing components
+The React components in `src/` all follow one layout, so any file reads the same way: imports, then the props type (`ComponentNameProps`), then the component declared with `let ComponentName = (...) => ...`, then `ComponentName = styled(ComponentName)` with its styles, then the other types and helpers, and finally `export { ComponentName };`. A component that isn't styled is declared with `const`. Exports are named, never default, and neither exports nor imports are renamed with `as`. Every component takes a required `id` (from `CommonProps`) and puts it on its root element. [CLAUDE.md](CLAUDE.md#react-components) has the details.
+
 ## Debug instructions to RustRover or Visual Studio Code
 * [Visual Studio Code](https://github.com/VPKSoftOrg/tauri_react_vite_ts_script_antd_i18next_tokio_styled_v2/wiki/Visual-Studio-Code:-Run-and-Debug)
 * [RustRover](https://github.com/VPKSoftOrg/tauri_react_vite_ts_script_antd_i18next_tokio_styled_v2/wiki/RustRover:-Run-and-debug)
