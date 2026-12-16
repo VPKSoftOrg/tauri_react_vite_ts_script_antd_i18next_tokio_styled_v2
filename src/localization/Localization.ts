@@ -1,4 +1,4 @@
-import * as i18next from "i18next";
+import i18next from "i18next";
 import * as React from "react";
 import { initReactI18next, useTranslation } from "react-i18next";
 
@@ -82,5 +82,3 @@ export const currentLocales: LocaleCodeName[] = [
     { code: "fi", name: "Finnish" },
     { code: "en", name: "English" },
 ];
-
-export * as i18next from "i18next";

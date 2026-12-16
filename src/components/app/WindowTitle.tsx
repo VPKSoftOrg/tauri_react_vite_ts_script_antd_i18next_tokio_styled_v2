@@ -5,16 +5,6 @@ import { styled } from "styled-components";
 import { AppIcon } from "../../utilities/app/Images";
 import type { CommonProps } from "../Types";
 
-type TitleColorConfig = {
-    titleBackground: string;
-    textColor: string;
-    closeButtonColor: string;
-    minimizeButtonColor: string;
-    maximizeButtonColor: string;
-    iconBackground: string;
-    buttonHoverBackground: string;
-};
-
 /**
  * The props for the {@link WindowTitle} component.
  */
@@ -53,8 +43,9 @@ type WindowTitleProps = {
  * @param param0 The component props: {@link WindowTitleProps}.
  * @returns A component.
  */
-const WindowTitle = ({
-    className, //
+let WindowTitle = ({
+    className,
+    id,
     title,
     maximizeTitle = "Maximize",
     minimizeTitle = "Minimize",
@@ -99,32 +90,59 @@ const WindowTitle = ({
     }, [title]);
 
     return (
-        <div //
-            className={classNames(WindowTitle.name, className)}
+        <div
+            id={id}
+            className={classNames("WindowTitle", className)}
             onMouseDown={onUserInteraction}
             onMouseUp={onUserInteraction}
             onMouseMove={onUserInteraction}
             onKeyDown={onUserInteraction}
             onKeyUp={onUserInteraction}
         >
-            <div className="titlebar-icon" id="titlebar-close">
-                <img src={AppIcon} alt="app icon" width={32} height={32} />
+            <div
+                className="titlebar-icon"
+                id={`${id}-icon`}
+            >
+                <img
+                    src={AppIcon}
+                    alt="app icon"
+                    width={32}
+                    height={32}
+                />
             </div>
-            <div data-tauri-drag-region className="titlebar-title">
+            <div
+                data-tauri-drag-region
+                className="titlebar-title"
+            >
                 {displayTitle}
             </div>
             <div className="titlebar-buttonContainer">
-                <div className="titlebar-button" id="titlebar-minimize" onClick={minimizeClick} title={minimizeTitle}>
+                <div
+                    className="titlebar-button"
+                    id={`${id}-minimize`}
+                    onClick={minimizeClick}
+                    title={minimizeTitle}
+                >
                     {windowMinimize(
                         darkMode ? colorConfigDark.minimizeButtonColor : colorConfigLight.minimizeButtonColor
                     )}
                 </div>
-                <div className="titlebar-button" id="titlebar-maximize" onClick={maximizeClick} title={maximizeTitle}>
+                <div
+                    className="titlebar-button"
+                    id={`${id}-maximize`}
+                    onClick={maximizeClick}
+                    title={maximizeTitle}
+                >
                     {windowMaximize(
                         darkMode ? colorConfigDark.maximizeButtonColor : colorConfigLight.maximizeButtonColor
                     )}
                 </div>
-                <div className="titlebar-button" id="titlebar-close" onClick={closeClick} title={closeTitle}>
+                <div
+                    className="titlebar-button"
+                    id={`${id}-close`}
+                    onClick={closeClick}
+                    title={closeTitle}
+                >
                     {window_close(darkMode ? colorConfigDark.closeButtonColor : colorConfigLight.closeButtonColor)}
                 </div>
             </div>
@@ -132,7 +150,7 @@ const WindowTitle = ({
     );
 };
 
-const StyledTitle = styled(WindowTitle)`
+WindowTitle = styled(WindowTitle)`
     height: 32px;
     background: ${p => (p.darkMode ? (p.colorConfigDark ?? titleColorConfigDark)?.titleBackground : (p.colorConfigLight ?? titleColorConfigLight)?.titleBackground)};
     color: ${p => (p.darkMode ? (p.colorConfigDark ?? titleColorConfigDark)?.textColor : (p.colorConfigLight ?? titleColorConfigLight)?.textColor)};
@@ -181,6 +199,19 @@ const StyledTitle = styled(WindowTitle)`
     }
 `;
 
+/**
+ * The colors of the title bar.
+ */
+type TitleColorConfig = {
+    titleBackground: string;
+    textColor: string;
+    closeButtonColor: string;
+    minimizeButtonColor: string;
+    maximizeButtonColor: string;
+    iconBackground: string;
+    buttonHoverBackground: string;
+};
+
 const titleColorConfigDark: TitleColorConfig = {
     titleBackground: "black",
     textColor: "white",
@@ -203,8 +234,13 @@ const titleColorConfigLight: TitleColorConfig = {
 
 const window_close = (fill: string, stroke?: string) => {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-            <path //
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+        >
+            <path
                 fill={fill}
                 stroke={stroke ?? fill}
                 d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z"
@@ -215,8 +251,13 @@ const window_close = (fill: string, stroke?: string) => {
 
 const windowMaximize = (fill: string, stroke?: string) => {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-            <path //
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+        >
+            <path
                 fill={fill}
                 stroke={stroke ?? fill}
                 d="M4 4h16v16H4V4m2 4v10h12V8H6Z"
@@ -227,8 +268,13 @@ const windowMaximize = (fill: string, stroke?: string) => {
 
 const windowMinimize = (fill: string, stroke?: string) => {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-            <path //
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+        >
+            <path
                 fill={fill}
                 stroke={stroke ?? fill}
                 d="M20 14H4v-4h16"
@@ -238,4 +284,4 @@ const windowMinimize = (fill: string, stroke?: string) => {
 };
 
 export type { TitleColorConfig };
-export { StyledTitle, titleColorConfigDark, titleColorConfigLight };
+export { titleColorConfigDark, titleColorConfigLight, WindowTitle };

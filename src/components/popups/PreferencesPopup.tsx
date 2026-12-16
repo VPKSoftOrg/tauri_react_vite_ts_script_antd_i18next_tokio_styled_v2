@@ -54,8 +54,9 @@ type PreferencesPopupProps = {
  * @param param0 The component props: {@link PreferencesPopupProps}.
  * @returns A component.
  */
-const PreferencesPopupComponent = ({
-    className, //
+let PreferencesPopup = ({
+    className,
+    id,
     visible,
     settings,
     toggleDarkMode,
@@ -109,7 +110,7 @@ const PreferencesPopupComponent = ({
     }, [onClose]);
 
     return (
-        <Modal //
+        <Modal
             title={title}
             open={visible}
             width={600}
@@ -118,7 +119,10 @@ const PreferencesPopupComponent = ({
             keyboard
             footer={null}
         >
-            <div className={classNames(PreferencesPopup.name, className)}>
+            <div
+                id={id}
+                className={classNames("PreferencesPopup", className)}
+            >
                 <table>
                     <tbody>
                         <tr>
@@ -126,7 +130,7 @@ const PreferencesPopupComponent = ({
                                 <div>{translate("language")}</div>
                             </td>
                             <td>
-                                <Select //
+                                <Select
                                     className="Select-width"
                                     options={currentLocales}
                                     fieldNames={{ label: "name", value: "code" }}
@@ -140,7 +144,7 @@ const PreferencesPopupComponent = ({
                                 <div>{translate("saveWindowPosition")}</div>
                             </td>
                             <td>
-                                <Checkbox //
+                                <Checkbox
                                     checked={settingsInternal.save_window_state}
                                     onChange={setSaveWindowState}
                                 />
@@ -151,7 +155,7 @@ const PreferencesPopupComponent = ({
                                 <div>{translate("darkMode")}</div>
                             </td>
                             <td>
-                                <Checkbox //
+                                <Checkbox
                                     checked={settingsInternal.dark_mode}
                                     onChange={setDarkMode}
                                 />
@@ -160,23 +164,15 @@ const PreferencesPopupComponent = ({
                     </tbody>
                 </table>
                 <div className="Popup-ButtonRow">
-                    <Button //
-                        onClick={onOkClick}
-                    >
-                        {translate("ok")}
-                    </Button>
-                    <Button //
-                        onClick={onCancelClick}
-                    >
-                        {translate("cancel")}
-                    </Button>
+                    <Button onClick={onOkClick}>{translate("ok")}</Button>
+                    <Button onClick={onCancelClick}>{translate("cancel")}</Button>
                 </div>
             </div>
         </Modal>
     );
 };
 
-const PreferencesPopup = styled(PreferencesPopupComponent)`
+PreferencesPopup = styled(PreferencesPopup)`
     display: flex;
     flex-direction: column;
     height: 100%;

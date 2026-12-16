@@ -1,13 +1,13 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
+import * as React from "react";
+import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 import { AntdThemeProvider } from "./context/AntdThemeContext";
 
-ReactDOM.createRoot(document.querySelector("#root") as HTMLElement).render(
+createRoot(document.querySelector("#root") as HTMLElement).render(
     <React.StrictMode>
         <AntdThemeProvider>
-            <App />
+            <App id="app" />
         </AntdThemeProvider>
     </React.StrictMode>
 );

@@ -27,41 +27,18 @@ import { ConfigProvider, type GlobalToken, theme } from "antd";
 import * as React from "react";
 
 /**
- * The type for the theming context payload.
+ * The props for the {@link AntdThemeProvider} component.
  */
-type ThemeContextPayload = {
-    setTheme: ((value: "dark" | "light") => void) | null;
-    updateBackround: ((token: GlobalToken) => void) | null;
-    antdTheme: "dark" | "light";
-};
-
-/**
- * The context for the theming.
- */
-const ThemeContext = React.createContext<ThemeContextPayload>({
-    setTheme: null,
-    updateBackround: null,
-    antdTheme: "light",
-});
-
-const osType = type();
-const mobile = osType === "ios" || osType === "android";
-
-type Props = {
+type AntdThemeProviderProps = {
     children?: React.ReactNode;
 };
-
-/**
- * A custom hook for the theme token.
- */
-const { useToken } = theme;
 
 /**
  * A component for the antd theme changing at runtime.
  * @param param0 The children for the component.
  * @returns {JSX.Element} The rendered component.
  */
-const AntdThemeProvider = ({ children }: Props) => {
+const AntdThemeProvider = ({ children }: AntdThemeProviderProps) => {
     const [antdTheme, setAntdTheme] = React.useState<"dark" | "light">("light");
 
     const setTheme = React.useCallback((value: "dark" | "light") => {
@@ -121,9 +98,35 @@ const AntdThemeProvider = ({ children }: Props) => {
 };
 
 /**
+ * The type for the theming context payload.
+ */
+type ThemeContextPayload = {
+    setTheme: ((value: "dark" | "light") => void) | null;
+    updateBackround: ((token: GlobalToken) => void) | null;
+    antdTheme: "dark" | "light";
+};
+
+/**
+ * The context for the theming.
+ */
+const ThemeContext = React.createContext<ThemeContextPayload>({
+    setTheme: null,
+    updateBackround: null,
+    antdTheme: "light",
+});
+
+const osType = type();
+const mobile = osType === "ios" || osType === "android";
+
+/**
+ * A custom hook for the theme token.
+ */
+const useAntdToken = theme.useToken;
+
+/**
  * A custom hook for the {@link AntdThemeProvider} component.
  * @returns {ThemeContextPayload} The context payload.
  */
 const useAntdTheme = () => React.useContext(ThemeContext);
 
-export { AntdThemeProvider, useAntdTheme, useToken as useAntdToken };
+export { AntdThemeProvider, useAntdTheme, useAntdToken };

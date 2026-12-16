@@ -168,5 +168,5 @@ test("keeps the demo page when asked", t => {
     const app = copyTemplate(t);
     assert.equal(app.run(basic, "--keepDemo").status, 0);
     assert.ok(app.exists("src/components/app/GreetingDemo.tsx"));
-    assert.match(app.read("src/App.tsx"), /<GreetingDemo \/>/);
+    assert.match(app.read("src/App.tsx"), /<GreetingDemo id="greeting-demo" \/>/);
 });
