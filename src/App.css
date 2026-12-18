@@ -32,3 +32,12 @@ TODO: Make dynamic!
 		}
 		#top { top: 0; }
 		#bottom { bottom: 0; }
+
+/*
+ * A submenu can be higher than the window. Its popup is on the body,
+ * so it would make the whole window scroll; it scrolls by itself instead, and AppMenu's placements move it inside the window.
+ */
+.ant-menu-submenu-popup > .ant-menu {
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
