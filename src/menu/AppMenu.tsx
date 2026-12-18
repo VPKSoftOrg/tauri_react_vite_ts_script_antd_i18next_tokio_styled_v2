@@ -64,8 +64,8 @@ AppMenu = styled(AppMenu)`
 
 /**
  * antd's placements of the submenus, but a popup that would go past the bottom of the window is also moved up (`shiftY`).
- * antd only flips it, so a long submenu made the whole window scroll. The CSS of App.css limits its height to the
- * window, so it scrolls by itself.
+ * antd limits a submenu's height to the window and lets it scroll, but only flips a popup that doesn't fit, so a long
+ * submenu such as Recent files went past the bottom and made the whole window scroll.
  */
 const overflow = { adjustX: 1, adjustY: 1, shiftY: true };
 const placements = {
